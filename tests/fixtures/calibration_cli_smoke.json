@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {
+      "name": "safe cough",
+      "predicted_events": [[1.0, 1.4]],
+      "reference_events": [[1.02, 1.38]],
+      "protected_speech": [],
+      "analysis_realtime_factor": 2.0,
+      "render_realtime_factor": 1.0
+    }
+  ]
+}

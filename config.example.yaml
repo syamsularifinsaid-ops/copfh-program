@@ -1,0 +1,112 @@
+app:
+  language: ko
+  preserve_source: true
+  project_suffix: ".sermonedit"
+
+hardware:
+  prefer_gpu: true
+  expected_gpu_name_contains: "RTX 5060 Ti"
+  require_cuda_compute_capability_major: 12
+  gpu_heavy_jobs_concurrency: 1
+
+media:
+  detect_vfr: true
+  create_cfr_preview_proxy_for_vfr: true
+  vfr_render_to_cfr: true
+  # h264_nvenc (default), hevc_nvenc, or av1_nvenc
+  video_codec: h264_nvenc
+
+waveform:
+  sample_rate: 48000
+  hop_seconds: 0.010
+  boundary_search_radius_seconds: 0.250
+  boundary_quiet_energy_threshold: 0.040
+
+review:
+  context_before_seconds: 2.0
+  context_after_seconds: 2.0
+  playback_rates: [1.0, 1.5, 2.0, 3.0, 4.0]
+  default_rate: 1.5
+  default_mode: REVIEW_ONLY
+
+asr:
+  backend: faster-whisper
+  model: large-v3
+  language: ko
+  device: cuda
+  compute_type: float16
+  beam_size: 5
+  # Long recordings are decoded in bounded chunks to avoid whole-file ASR RAM spikes.
+  chunk_seconds: 60.0
+  word_timestamps: true
+  local_files_only: true
+  download_root: null
+
+vad:
+  backend: silero
+  device: cpu
+
+alignment:
+  # WhisperX is the default word-alignment stage after faster-whisper ASR.
+  enabled: true
+  backend: whisperx
+  required: false
+  fallback_to_asr_timestamps: true
+  language: ko
+  device: cuda
+  # Existing local WhisperX/Hugging Face cache directory. Alignment never
+  # downloads models or NLTK data automatically.
+  model_dir: null
+  # Optional isolated Python runtime when WhisperX is installed separately
+  # from the app's faster-whisper/VAD/SED environment. Use python.exe, not
+  # whisperx.exe. Leave null to use the current Python process.
+  python_path: null
+
+bible:
+  # When enabled, SRT export recognises explicit Korean Bible references and
+  # adds the exact Korean quotation from the local Majesty corpus. The KJV
+  # corpus is a read-only parallel key check; it is not displayed in Korean.
+  enabled: true
+  majesty_path: 'C:\$Recycle.Bin\S-1-5-21-429523688-4144636077-866429366-1001\$RJ7XRTR\WorshipFlow_NoLicense\_internal\마제스티.bbl.mybible'
+  kjv_path: 'C:\Users\pohan\Desktop\Shared-3PC\성경 세 번역\KJV.SQLite3'
+  include_version_label: true
+  deduplicate_references: true
+  strict_parallel_keys: true
+
+sed:
+  backend: panns
+  device: cuda
+  checkpoint_path: null
+  labels_path: null
+  target_labels: [Cough, Throat clearing]
+  # Calibrated review-candidate discovery threshold; AUTO_CUT still requires 0.85.
+  candidate_threshold: 0.20
+  high_confidence_threshold: 0.85
+
+decision:
+  pre_padding_seconds: 0.08
+  post_padding_seconds: 0.12
+  speech_guard_seconds: 0.10
+  neighbor_merge_gap_seconds: 0.20
+  max_auto_cut_seconds: 2.50
+  # Safety invariant: protected speech overlap must remain zero for AUTO_CUT.
+  auto_cut_max_speech_overlap_seconds: 0.0
+  long_silence_enabled: false
+  filler_detection_enabled: false
+  retake_detection_enabled: false
+  # Reserved for compatibility; transcript-intelligence events stay REVIEW-only.
+  transcript_event_auto_cut_enabled: false
+
+silence:
+  min_candidate_seconds: 2.5
+  low_energy_threshold: 0.020
+  preserve_before_seconds: 0.35
+  preserve_after_seconds: 0.35
+
+fillers:
+  default_korean_tokens: [어, 음]
+  custom_phrases: []
+
+retake:
+  max_gap_seconds: 2.0
+  similarity_threshold: 0.72

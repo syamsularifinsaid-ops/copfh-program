@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "cough between words",
+      "project": "C:/path/to/fixture.mp4.sermonedit",
+      "reference_events": [[12.30, 12.75]],
+      "protected_speech": [[0.0, 12.1], [13.0, 60.0]]
+    },
+    {
+      "name": "speech protection gate",
+      "predicted_events": [[4.0, 4.5]],
+      "reference_events": [[4.0, 4.5]],
+      "protected_speech": [[4.0, 4.5]]
+    }
+  ]
+}
